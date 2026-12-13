@@ -1,108 +1,100 @@
-const todoForm = document.getElementById('todo-form');
-const todoInput = document.getElementById('todo-input');
-const todoList = document.getElementById('todo-list');
-const itemsLeft = document.getElementById('items-left');
-const clearCompletedBtn = document.getElementById('clear-completed');
-const filterBtns = document.querySelectorAll('.filter-btn');
-const themeToggle = document.getElementById('theme-toggle');
-const iconSun = document.getElementById('icon-sun');
-const iconMoon = document.getElementById('icon-moon');
+const form = document.getElementById("todo-form");
+const input = document.getElementById("todo-input");
+const list = document.getElementById("todo-list");
+const itemsLeft = document.getElementById("items-left");
+const clearBtn = document.getElementById("clear-btn");
+const filterBtns = document.querySelectorAll(".filter-btn");
+const themeBtn = document.getElementById("theme-btn");
+const themeIcon = document.getElementById("theme-icon");
 
-let todos = JSON.parse(localStorage.getItem('todos')) || [
-  { id: 1, text: 'Complete online JavaScript course', completed: true },
-  { id: 2, text: 'Jog around the park 3x', completed: false },
-  { id: 3, text: '10 minutes meditation', completed: false },
-  { id: 4, text: 'Read for 1 hour', completed: false },
-  { id: 5, text: 'Pick up groceries', completed: false },
-  { id: 6, text: 'Complete Todo App on Frontend Mentor', completed: false }
+let todos = [
+  { id: 1, text: "Complete online JavaScript course", done: true },
+  { id: 2, text: "Jog around the park 3x", done: false },
+  { id: 3, text: "10 minutes meditation", done: false },
+  { id: 4, text: "Read for 1 hour", done: false },
+  { id: 5, text: "Pick up groceries", done: false },
+  { id: 6, text: "Complete Todo App on Frontend Mentor", done: false }
 ];
 
-let currentFilter = 'all';
+let filter = "all";
 
-function saveTodos() {
-  localStorage.setItem('todos', JSON.stringify(todos));
-}
+function showTodos() {
+  list.innerHTML = "";
 
-function renderTodos() {
-  todoList.innerHTML = '';
-
-  const filteredTodos = todos.filter(todo => {
-    if (currentFilter === 'active') return !todo.completed;
-    if (currentFilter === 'completed') return todo.completed;
+  const visible = todos.filter(item => {
+    if (filter === "active") return !item.done;
+    if (filter === "completed") return item.done;
     return true;
   });
 
-  filteredTodos.forEach(todo => {
-    const li = document.createElement('li');
-    li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
-    
-    li.innerHTML = `
-      <div class="todo-left">
-        <button class="check-btn">
-          ${todo.completed ? '<svg xmlns="http://w3.org" width="11" height="9"><path fill="none" stroke="#FFF" stroke-width="2" d="M1 4.304L3.696 7l6-6"/></svg>' : ''}
-        </button>
-        <span class="todo-text">${todo.text}</span>
-      </div>
-      <button class="delete-btn" title="Sil">✕</button>
-    `;
+  visible.forEach(item => {
+    const li = document.createElement("li");
+    li.className = item.done ? "todo-item completed" : "todo-item";
 
-    
-    li.querySelector('.todo-left').addEventListener('click', () => {
-      todo.completed = !todo.completed;
-      saveTodos();
-      renderTodos();
+    const checkBtn = document.createElement("button");
+    checkBtn.type = "button";
+    checkBtn.className = "check-btn";
+    if (item.done) {
+      checkBtn.innerHTML = '<img src="icon-check.svg" alt="Done">';
+    }
+
+    const span = document.createElement("span");
+    span.className = "todo-text";
+    span.textContent = item.text;
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "delete-btn";
+    delBtn.innerHTML = '<img src="icon-cross.svg" alt="Delete">';
+
+    function toggleDone() {
+      item.done = !item.done;
+      showTodos();
+    }
+
+    checkBtn.addEventListener("click", toggleDone);
+    span.addEventListener("click", toggleDone);
+    delBtn.addEventListener("click", () => {
+      todos = todos.filter(t => t.id !== item.id);
+      showTodos();
     });
 
-  
-    li.querySelector('.delete-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      todos = todos.filter(t => t.id !== todo.id);
-      saveTodos();
-      renderTodos();
-    });
-
-    todoList.appendChild(li);
+    li.append(checkBtn, span, delBtn);
+    list.appendChild(li);
   });
 
-  const activeCount = todos.filter(t => !t.completed).length;
-  itemsLeft.textContent = `${activeCount} tapşırıq qalıb`;
+  const left = todos.filter(item => !item.done).length;
+  itemsLeft.textContent = `${left} items left`;
 }
 
-todoForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const text = todoInput.value.trim();
-  if (text) {
-    todos.push({
-      id: Date.now(),
-      text: text,
-      completed: false
-    });
-    todoInput.value = '';
-    saveTodos();
-    renderTodos();
-  }
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+
+  todos.push({ id: Date.now(), text, done: false });
+  input.value = "";
+  showTodos();
 });
-clearCompletedBtn.addEventListener('click', () => {
-  todos = todos.filter(t => !t.completed);
-  saveTodos();
-  renderTodos();
+
+clearBtn.addEventListener("click", () => {
+  todos = todos.filter(item => !item.done);
+  showTodos();
 });
 
 filterBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    filterBtns.forEach(b => b.classList.remove('active'));
-    document.querySelectorAll(`[data-filter="${btn.dataset.filter}"]`)
-      .forEach(el => el.classList.add('active'));
-    
-    currentFilter = btn.dataset.filter;
-    renderTodos();
+  btn.addEventListener("click", () => {
+    filter = btn.dataset.filter;
+    filterBtns.forEach(b => {
+      b.classList.toggle("active", b.dataset.filter === filter);
+    });
+    showTodos();
   });
 });
 
-themeToggle.addEventListener('click', () => {
-  document.body.classList.toggle('light-theme');
-  iconSun.classList.toggle('hidden');
-  iconMoon.classList.toggle('hidden');
+themeBtn.addEventListener("click", () => {
+  const isLight = document.body.classList.toggle("light");
+  themeIcon.src = isLight ? "icon-moon.svg" : "icon-sun.svg";
 });
 
-renderTodos();
+showTodos();

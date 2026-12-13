@@ -1,46 +1,41 @@
 :root {
-  --bg-body: #161722;
-  --bg-card: #25273c;
-  --text-primary: #cacde8;
-  --text-muted: #777a92;
-  --text-completed: #4d5066;
-  --border-color: #393a4c;
-  --accent-blue: #3a7bfd;
-  --check-gradient: linear-gradient(135deg, #57ddff, #c058f3);
-  --banner-gradient: linear-gradient(135deg, rgba(55, 16, 189, 0.85), rgba(164, 35, 149, 0.85));
+  --bg: #161722;
+  --card: #25273c;
+  --text: #cacde8;
+  --muted: #777a92;
+  --done: #4d5066;
+  --line: #393a4c;
+  --blue: #3a7bfd;
+  --banner: url("bg-desktop-dark.jpg");
+  --banner-mobile: url("bg-mobile-dark.jpg");
 }
 
-body.light-theme {
-  --bg-body: #fafafa;
-  --bg-card: #ffffff;
-  --text-primary: #484b6a;
-  --text-muted: #9394a5;
-  --text-completed: #d2d3db;
-  --border-color: #e4e5f1;
+body.light {
+  --bg: #fafafa;
+  --card: #ffffff;
+  --text: #484b6a;
+  --muted: #9394a5;
+  --done: #d2d3db;
+  --line: #e4e5f1;
+  --banner: url("bg-desktop-light.jpg");
+  --banner-mobile: url("bg-mobile-light.jpg");
 }
 
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
-  font-family: 'Josefin Sans', sans-serif;
+  font-family: "Josefin Sans", sans-serif;
 }
 
 body {
-  background-color: var(--bg-body);
-  color: var(--text-primary);
   min-height: 100vh;
-  transition: background-color 0.3s, color 0.3s;
-}
-
-.bg-banner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 300px;
-  background: var(--banner-gradient), url('https://unsplash.com') center/cover;
-  z-index: -1;
+  background-color: var(--bg);
+  background-image: var(--banner);
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% 300px;
+  color: var(--text);
 }
 
 .container {
@@ -49,50 +44,48 @@ body {
   padding: 70px 24px 40px;
 }
 
-header {
+.header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 40px;
 }
 
-header h1 {
+.header h1 {
   color: #ffffff;
   font-size: 40px;
   letter-spacing: 15px;
-  font-weight: 700;
 }
 
-#theme-toggle {
+#theme-btn {
   background: none;
   border: none;
   cursor: pointer;
 }
 
-.hidden {
-  display: none;
-}
-
-.input-card, .todo-card, .mobile-filters {
-  background-color: var(--bg-card);
+.input-box,
+.todo-box,
+.mobile-filters {
+  background: var(--card);
   border-radius: 5px;
-  box-shadow: 0 35px 50px -15px rgba(0, 0, 0, 0.3);
-  transition: background-color 0.3s;
+  box-shadow: 0 35px 50px -15px rgba(0, 0, 0, 0.35);
 }
 
-.input-card {
+.input-box {
   display: flex;
   align-items: center;
+  gap: 20px;
   padding: 18px 24px;
   margin-bottom: 24px;
 }
 
-.circle {
+.circle,
+.check-btn {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 1px solid var(--border-color);
-  margin-right: 20px;
+  border: 1px solid var(--line);
+  background: none;
   flex-shrink: 0;
 }
 
@@ -101,12 +94,12 @@ header h1 {
   background: none;
   border: none;
   outline: none;
-  color: var(--text-primary);
+  color: var(--text);
   font-size: 18px;
 }
 
 #todo-input::placeholder {
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 #todo-list {
@@ -116,70 +109,56 @@ header h1 {
 .todo-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--border-color);
-  cursor: pointer;
-}
-
-.todo-left {
-  display: flex;
-  align-items: center;
   gap: 20px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
 }
 
 .check-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1px solid var(--border-color);
-  background: none;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
 
-.todo-item:hover .check-btn {
+.check-btn:hover {
   border-color: #c058f3;
 }
 
 .todo-item.completed .check-btn {
-  background: var(--check-gradient);
   border: none;
+  background: linear-gradient(135deg, #57ddff, #c058f3);
 }
 
 .todo-text {
+  flex: 1;
   font-size: 18px;
-  transition: color 0.2s;
+  cursor: pointer;
 }
 
 .todo-item.completed .todo-text {
+  color: var(--done);
   text-decoration: line-through;
-  color: var(--text-completed);
 }
 
 .delete-btn {
   background: none;
   border: none;
-  color: var(--text-muted);
-  font-size: 20px;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.2s;
 }
 
 .todo-item:hover .delete-btn {
   opacity: 1;
 }
 
-.todo-footer {
+.footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 16px 24px;
   font-size: 14px;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .filters {
@@ -187,25 +166,26 @@ header h1 {
   gap: 18px;
 }
 
-.filter-btn, #clear-completed {
+.filter-btn,
+#clear-btn {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--muted);
   font-size: 14px;
-  font-weight: 700;
   cursor: pointer;
 }
 
-#clear-completed {
-  font-weight: 400;
+.filter-btn {
+  font-weight: 700;
 }
 
-.filter-btn:hover, #clear-completed:hover {
-  color: var(--text-primary);
+.filter-btn:hover,
+#clear-btn:hover {
+  color: var(--text);
 }
 
 .filter-btn.active {
-  color: var(--accent-blue);
+  color: var(--blue);
 }
 
 .mobile-filters {
@@ -214,17 +194,33 @@ header h1 {
   padding: 16px;
   margin-top: 16px;
 }
+
+.hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 40px;
+}
+
 @media (max-width: 600px) {
+  body {
+    background-image: var(--banner-mobile);
+    background-size: 100% 200px;
+  }
+
   .desktop-filters {
     display: none;
   }
+
   .mobile-filters {
     display: flex;
   }
+
   .delete-btn {
     opacity: 1;
   }
-  header h1 {
+
+  .header h1 {
     font-size: 28px;
     letter-spacing: 10px;
   }
